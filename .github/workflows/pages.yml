@@ -29,6 +29,10 @@ jobs:
           unzip -oq voz-castellano.zip -d site
           echo "2e7771cab0fd7ec43813414f22c799fef3a1d8c18cb7e6ffaf9aa89c3ac86158  voz-vocabulario-es-es.zip" | sha256sum -c -
           unzip -oq voz-vocabulario-es-es.zip -d site
+          cat >> 'site/AUDIO-CRÉDITOS.txt' <<'CREDITOS'
+
+          El modelo Sharvard de Piper se afinó a partir de en_US-hifi_tts_92-medium. Corpus de base: «Hi-Fi Multi-Speaker English TTS Dataset», Evelina Bakhturina, Vitaly Lavrukhin, Boris Ginsburg y Yang Zhang (2021), voz de Cori Samuel (lectora 92). Fuente: https://www.openslr.org/109/ . Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . El audio publicado es vocabulario sintetizado en castellano, no grabaciones del corpus de base ni de Sharvard.
+          CREDITOS
           test -s site/index.html
           test -s site/sw.js
           test -s site/manifest.webmanifest
