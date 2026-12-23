@@ -27,6 +27,8 @@ jobs:
           unzip -q Hola-Espanol-v1.zip -d site
           echo "50691591919da29934877573f6960f7335a61cd58a679625578bf0eebd52ff27  voz-castellano.zip" | sha256sum -c -
           unzip -oq voz-castellano.zip -d site
+          echo "2e7771cab0fd7ec43813414f22c799fef3a1d8c18cb7e6ffaf9aa89c3ac86158  voz-vocabulario-es-es.zip" | sha256sum -c -
+          unzip -oq voz-vocabulario-es-es.zip -d site
           test -s site/index.html
           test -s site/sw.js
           test -s site/manifest.webmanifest
@@ -41,7 +43,7 @@ jobs:
           .hola-app .hero p{color:#f9e3ce}
           CSS
           grep -Fxq "const cacheName='hola-es-v2';" site/sw.js
-          sed -i "s/^const cacheName='hola-es-v2';$/const cacheName='hola-es-v3';/" site/sw.js
+          sed -i "s/^const cacheName='hola-es-v2';$/const cacheName='hola-es-v4';/" site/sw.js
       - name: Empaquetar el sitio
         uses: actions/upload-pages-artifact@v4
         with:
