@@ -25,6 +25,8 @@ jobs:
       - name: Preparar la app y comprobar sus archivos
         run: |
           unzip -q Hola-Espanol-v1.zip -d site
+          echo "50691591919da29934877573f6960f7335a61cd58a679625578bf0eebd52ff27  voz-castellano.zip" | sha256sum -c -
+          unzip -oq voz-castellano.zip -d site
           test -s site/index.html
           test -s site/sw.js
           test -s site/manifest.webmanifest
