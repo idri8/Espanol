@@ -1,0 +1,50 @@
+name: Publicar Hola en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar este repositorio
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+      - name: Preparar la app y comprobar sus archivos
+        run: |
+          unzip -q Hola-Espanol-v1.zip -d site
+          test -s site/index.html
+          test -s site/sw.js
+          test -s site/manifest.webmanifest
+          test "$(find site/audio -type f -name '*.mp3' | wc -l)" -eq 107
+          test "$(find site/fichas -type f -name '*.pdf' | wc -l)" -eq 34
+      - name: Empaquetar el sitio
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar el sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
