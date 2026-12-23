@@ -32,6 +32,16 @@ jobs:
           test -s site/manifest.webmanifest
           test "$(find site/audio -type f -name '*.mp3' | wc -l)" -eq 107
           test "$(find site/fichas -type f -name '*.pdf' | wc -l)" -eq 34
+      - name: Aplicar el rojo teja a la portada
+        run: |
+          cat >> site/style.css <<'CSS'
+
+          /* Portada de ¡Hola! */
+          .hola-app .hero{background:#883e30;box-shadow:0 4px 0 #ead5bf}
+          .hola-app .hero p{color:#f9e3ce}
+          CSS
+          grep -Fxq "const cacheName='hola-es-v2';" site/sw.js
+          sed -i "s/^const cacheName='hola-es-v2';$/const cacheName='hola-es-v3';/" site/sw.js
       - name: Empaquetar el sitio
         uses: actions/upload-pages-artifact@v4
         with:
