@@ -186,15 +186,18 @@ jobs:
           index = Path('site/index.html')
           html = index.read_text(encoding='utf-8')
           assert html.count('</head>') == 1
-          tag = '<script type="module" src="./visor-fichas-v1.mjs"></script>'
+          tag = '<script type="module" src="./visor-fichas-v2.mjs"></script>'
           index.write_text(html.replace('</head>', tag + '\n</head>'), encoding='utf-8')
 
           worker = Path('site/sw.js')
           js = worker.read_text(encoding='utf-8')
           old = "const cacheName='hola-es-v6';"
           assert js.count(old) == 1 and js.count("const app=['./',") == 1
-          js = js.replace(old, "const cacheName='hola-es-v7';")
-          js = js.replace("const app=['./',", "const app=['./','./visor-fichas-v1.mjs','./pdf.min.mjs','./pdf.worker.min.mjs',")
+          js = js.replace(old, "const cacheName='hola-es-v8';")
+          assets = sorted(path.name for path in Path('site').glob('fichas-img-v2-*.json'))
+          assert len(assets) == 2
+          precache = ",".join(repr('./' + name) for name in ['visor-fichas-v2.mjs', *assets])
+          js = js.replace("const app=['./',", "const app=['./'," + precache + ",")
           worker.write_text(js, encoding='utf-8')
           VISOR
       - name: Empaquetar el sitio
