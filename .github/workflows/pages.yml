@@ -177,6 +177,26 @@ jobs:
           assert text.count(old) == 1, 'No se encontró la versión anterior de la caché'
           worker.write_text(text.replace(old, "const cacheName='hola-es-v6';"), encoding='utf-8')
           ALFABETO
+      - name: Abrir las fichas PDF dentro de la app
+        run: |
+          unzip -q visor-fichas-v1.zip -d site
+          python3 - <<'VISOR'
+          from pathlib import Path
+
+          index = Path('site/index.html')
+          html = index.read_text(encoding='utf-8')
+          assert html.count('</head>') == 1
+          tag = '<script type="module" src="./visor-fichas-v1.mjs"></script>'
+          index.write_text(html.replace('</head>', tag + '\n</head>'), encoding='utf-8')
+
+          worker = Path('site/sw.js')
+          js = worker.read_text(encoding='utf-8')
+          old = "const cacheName='hola-es-v6';"
+          assert js.count(old) == 1 and js.count("const app=['./',") == 1
+          js = js.replace(old, "const cacheName='hola-es-v7';")
+          js = js.replace("const app=['./',", "const app=['./','./visor-fichas-v1.mjs','./pdf.min.mjs','./pdf.worker.min.mjs',")
+          worker.write_text(js, encoding='utf-8')
+          VISOR
       - name: Empaquetar el sitio
         uses: actions/upload-pages-artifact@v4
         with:
