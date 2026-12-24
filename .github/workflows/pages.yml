@@ -169,7 +169,11 @@ jobs:
           text = app.read_text(encoding='utf-8')
           old = "arText(item.ar + item.lower,'glyph')"
           assert text.count(old) == 1, 'No se encontró la tarjeta del alfabeto'
-          app.write_text(text.replace(old, "arText(item.ar,'glyph')"), encoding='utf-8')
+          text = text.replace(old, "arText(item.ar,'glyph')")
+          old = 'class="ar">${item.title}</span><small lang="es"'
+          assert text.count(old) == 1, 'No se encontró el título de la ficha de letra'
+          text = text.replace(old, 'class="ar">${item.letter.ar}</span><small lang="es"')
+          app.write_text(text, encoding='utf-8')
 
           worker = Path('site/sw.js')
           text = worker.read_text(encoding='utf-8')
@@ -193,7 +197,7 @@ jobs:
           js = worker.read_text(encoding='utf-8')
           old = "const cacheName='hola-es-v6';"
           assert js.count(old) == 1 and js.count("const app=['./',") == 1
-          js = js.replace(old, "const cacheName='hola-es-v8';")
+          js = js.replace(old, "const cacheName='hola-es-v9';")
           assets = sorted(path.name for path in Path('site').glob('fichas-img-v2-*.json'))
           assert len(assets) == 2
           precache = ",".join(repr('./' + name) for name in ['visor-fichas-v2.mjs', *assets])
